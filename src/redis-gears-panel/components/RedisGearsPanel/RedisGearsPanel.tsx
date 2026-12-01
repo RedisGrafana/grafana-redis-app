@@ -20,7 +20,6 @@ import {
   Button,
   HorizontalGroup,
   InlineField,
-  InlineFormLabel,
   Input,
   RadioButtonGroup,
   Table,
@@ -306,7 +305,7 @@ export class RedisGearsPanel extends PureComponent<Props, State> {
           {error && error.message && <Alert title={error.message} onRemove={this.onClearError} />}
 
           <HorizontalGroup>
-            <InlineField label={<InlineFormLabel width={6}>Requirements</InlineFormLabel>}>
+            <InlineField label="Requirements" labelWidth={6}>
               <Input value={requirements} onChange={this.onChangeRequirements} width={40} />
             </InlineField>
 
