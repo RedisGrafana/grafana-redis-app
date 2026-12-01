@@ -10,7 +10,7 @@ import {
   PanelProps,
 } from '@grafana/data';
 import { getDataSourceSrv } from '@grafana/runtime';
-import { Button, HorizontalGroup, InlineField, Input, RadioButtonGroup, useTheme2 } from '@grafana/ui';
+import { Button, InlineField, InlineFieldRow, Input, RadioButtonGroup, useTheme2 } from '@grafana/ui';
 import { RedisDataSourceOptions, RedisQuery } from '../../../types';
 import { Help, ResponseMode, ResponseModeOptions } from '../../constants';
 import { Styles } from '../../styles';
@@ -234,7 +234,7 @@ export const RedisCLIPanel: React.FC<PanelProps<PanelOptions>> = ({
         </div>
       )}
 
-      <HorizontalGroup>
+      <InlineFieldRow className={styles.toolbar}>
         <InlineField label="Command" labelWidth={10}>
           <Input name="query" placeholder="PING" onChange={onQueryChange} onKeyPress={runQuery} value={query} />
         </InlineField>
@@ -254,7 +254,7 @@ export const RedisCLIPanel: React.FC<PanelProps<PanelOptions>> = ({
         >
           Clear
         </Button>
-      </HorizontalGroup>
+      </InlineFieldRow>
     </div>
   );
 };

@@ -10,9 +10,24 @@ export const Styles = (theme: GrafanaTheme2) => {
       position: relative;
       min-height: 100px;
     `,
+    toolbar: css`
+      align-items: center;
+      flex-wrap: nowrap;
+      column-gap: ${theme.spacing(1)};
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+    `,
     textarea: css`
-      font-family: Consolas, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono, Bitstream Vera Sans Mono,
-        Courier New, monospace;
+      font-family:
+        Consolas,
+        Monaco,
+        Lucida Console,
+        Liberation Mono,
+        DejaVu Sans Mono,
+        Bitstream Vera Sans Mono,
+        Courier New,
+        monospace;
       height: 100%;
     `,
     form: css`
