@@ -1,3 +1,4 @@
+import { layout } from '../../../styles/layout';
 import React, { ChangeEvent, createRef, PureComponent, RefObject } from 'react';
 import { lastValueFrom, Observable } from 'rxjs';
 import { css } from '@emotion/css';
@@ -15,15 +16,7 @@ import {
   toDataFrame,
 } from '@grafana/data';
 import { config, getDataSourceSrv, toDataQueryError } from '@grafana/runtime';
-import {
-  Alert,
-  Button,
-  HorizontalGroup,
-  InlineField,
-  Input,
-  RadioButtonGroup,
-  Table,
-} from '@grafana/ui';
+import { Alert, Button, InlineField, Input, RadioButtonGroup, Table } from '@grafana/ui';
 import { DefaultScript, ExecutionMode, ExecutionOptions } from '../../constants';
 import { PanelOptions } from '../../types';
 import { CodeEditor } from '../CodeEditor';
@@ -304,24 +297,30 @@ export class RedisGearsPanel extends PureComponent<Props, State> {
         <div ref={this.footerRef}>
           {error && error.message && <Alert title={error.message} onRemove={this.onClearError} />}
 
-          <HorizontalGroup>
-            <InlineField label="Requirements" labelWidth={6}>
-              <Input value={requirements} onChange={this.onChangeRequirements} width={40} />
-            </InlineField>
+          <div className={layout.row}>
+            <div className={layout.item}>
+              <InlineField label="Requirements" labelWidth={6}>
+                <Input value={requirements} onChange={this.onChangeRequirements} width={40} />
+              </InlineField>
+            </div>
 
-            <RadioButtonGroup
-              className={css`
-                margin-right: 4px;
-              `}
-              value={unblocking ? ExecutionMode.Unblocking : ExecutionMode.Blocking}
-              options={ExecutionOptions}
-              onChange={this.onChangeUnblocking}
-            />
+            <div className={layout.item}>
+              <RadioButtonGroup
+                className={css`
+                  margin-right: 4px;
+                `}
+                value={unblocking ? ExecutionMode.Unblocking : ExecutionMode.Blocking}
+                options={ExecutionOptions}
+                onChange={this.onChangeUnblocking}
+              />
+            </div>
 
-            <Button onClick={this.onRunScript} disabled={isRunning}>
-              {isRunning ? 'Running...' : 'Run script'}
-            </Button>
-          </HorizontalGroup>
+            <div className={layout.item}>
+              <Button onClick={this.onRunScript} disabled={isRunning}>
+                {isRunning ? 'Running...' : 'Run script'}
+              </Button>
+            </div>
+          </div>
 
           {result && (
             <>

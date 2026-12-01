@@ -1,3 +1,4 @@
+import { layout } from '../../../styles/layout';
 import React, { ChangeEvent, createRef, PureComponent, RefObject } from 'react';
 import { lastValueFrom, Observable } from 'rxjs';
 import {
@@ -11,7 +12,7 @@ import {
   toDataFrame,
 } from '@grafana/data';
 import { config, getDataSourceSrv } from '@grafana/runtime';
-import { Button, HorizontalGroup, InlineField, Input, Table, TableSortByFieldState } from '@grafana/ui';
+import { Button, InlineField, Input, Table, TableSortByFieldState } from '@grafana/ui';
 import {
   DefaultCount,
   DefaultInterval,
@@ -655,47 +656,55 @@ export class RedisKeysPanel extends PureComponent<Props, State> {
     return (
       <>
         <div ref={this.formRef}>
-          <HorizontalGroup>
-            <InlineField label="Top keys" labelWidth={5}>
-              <Input
-                name="size"
-                value={queryConfig.size}
-                type="number"
-                onChange={this.onChangeSize}
-                width={8}
-                disabled={isUpdating}
-              />
-            </InlineField>
+          <div className={layout.row}>
+            <div className={layout.item}>
+              <InlineField label="Top keys" labelWidth={5}>
+                <Input
+                  name="size"
+                  value={queryConfig.size}
+                  type="number"
+                  onChange={this.onChangeSize}
+                  width={8}
+                  disabled={isUpdating}
+                />
+              </InlineField>
+            </div>
 
-            <InlineField
-              label="Count"
-              labelWidth={5}
-              tooltip="The amount of work that should be done at every call in order to retrieve elements from the collection."
-            >
-              <Input
-                name="count"
-                value={queryConfig.count}
-                type="number"
-                onChange={this.onChangeCount}
-                width={10}
-                disabled={isUpdating}
-              />
-            </InlineField>
+            <div className={layout.item}>
+              <InlineField
+                label="Count"
+                labelWidth={5}
+                tooltip="The amount of work that should be done at every call in order to retrieve elements from the collection."
+              >
+                <Input
+                  name="count"
+                  value={queryConfig.count}
+                  type="number"
+                  onChange={this.onChangeCount}
+                  width={10}
+                  disabled={isUpdating}
+                />
+              </InlineField>
+            </div>
 
-            <InlineField label="Match pattern" labelWidth={6}>
-              <Input
-                name="matchPattern"
-                value={queryConfig.matchPattern}
-                onChange={this.onChangeMatchPattern}
-                width={12}
-                disabled={isUpdating}
-              />
-            </InlineField>
+            <div className={layout.item}>
+              <InlineField label="Match pattern" labelWidth={6}>
+                <Input
+                  name="matchPattern"
+                  value={queryConfig.matchPattern}
+                  onChange={this.onChangeMatchPattern}
+                  width={12}
+                  disabled={isUpdating}
+                />
+              </InlineField>
+            </div>
 
-            <Button onClick={isUpdating ? this.clearRequestDataInterval : this.setRequestDataInterval}>
-              {isUpdating ? `Stop scanning (${progress.processed}/${progress.total})` : 'Start scanning'}
-            </Button>
-          </HorizontalGroup>
+            <div className={layout.item}>
+              <Button onClick={isUpdating ? this.clearRequestDataInterval : this.setRequestDataInterval}>
+                {isUpdating ? `Stop scanning (${progress.processed}/${progress.total})` : 'Start scanning'}
+              </Button>
+            </div>
+          </div>
         </div>
 
         {!dataFrame || redisKeys.length === 0 ? (

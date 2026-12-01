@@ -1,3 +1,4 @@
+import { layout } from '../../../styles/layout';
 import React, { ChangeEvent, createRef, PureComponent, RefObject } from 'react';
 import { lastValueFrom, Observable } from 'rxjs';
 import { css } from '@emotion/css';
@@ -11,7 +12,7 @@ import {
   PanelProps,
 } from '@grafana/data';
 import { getDataSourceSrv } from '@grafana/runtime';
-import { HorizontalGroup, Label, RadioButtonGroup, Switch } from '@grafana/ui';
+import { Label, RadioButtonGroup, Switch } from '@grafana/ui';
 import { RedisQuery } from '../../../types';
 import { DefaultInterval, FieldName, MaxItemsPerSeries, ViewMode, ViewModeOptions } from '../../constants';
 import { PanelOptions, SeriesMap, ValuesForCalculation } from '../../types';
@@ -415,22 +416,30 @@ export class RedisLatencyPanel extends PureComponent<Props, State> {
     return (
       <>
         <div style={{ paddingBottom: 12 }} ref={this.formRef}>
-          <HorizontalGroup>
-            <RadioButtonGroup value={options.viewMode} options={ViewModeOptions} onChange={this.onChangeViewMode} />
+          <div className={layout.row}>
+            <div className={layout.item}>
+              <RadioButtonGroup value={options.viewMode} options={ViewModeOptions} onChange={this.onChangeViewMode} />
+            </div>
 
             {options.viewMode === ViewMode.Graph && (
-              <HorizontalGroup align="center" spacing="xs">
-                <Switch value={options.hideZero} onChange={this.onChangeHideZero} />
-                <Label
-                  className={css`
-                    margin: 0 0 0 4px;
-                  `}
-                >
-                  Hide commands which have only zero values
-                </Label>
-              </HorizontalGroup>
+              <div className={layout.item}>
+                <div className={`${layout.row} ${layout.compact}`}>
+                  <div className={layout.item}>
+                    <Switch value={options.hideZero} onChange={this.onChangeHideZero} />
+                  </div>
+                  <div className={layout.item}>
+                    <Label
+                      className={css`
+                        margin: 0 0 0 4px;
+                      `}
+                    >
+                      Hide commands which have only zero values
+                    </Label>
+                  </div>
+                </div>
+              </div>
             )}
-          </HorizontalGroup>
+          </div>
         </div>
 
         <div style={{ display: 'flex', height: contentHeight }}>{component}</div>
