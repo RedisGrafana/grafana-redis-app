@@ -91,6 +91,7 @@ export class RedisCPUGraph extends PureComponent<Props, State> {
                 displayName: DisplayNameByFieldName[name as DisplayFieldName],
                 custom: {
                   gradientMode: 'hue',
+                  showPoints: 'never',
                   fillOpacity: 50,
                   stacking: {
                     mode: 'normal',

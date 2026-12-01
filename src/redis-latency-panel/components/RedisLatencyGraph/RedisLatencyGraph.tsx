@@ -107,6 +107,7 @@ export class RedisLatencyGraph extends PureComponent<Props, State> {
                 },
                 custom: {
                   gradientMode: 'hue',
+                  showPoints: 'never',
                   fillOpacity: 20,
                 },
               },
