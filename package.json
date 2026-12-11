@@ -82,6 +82,6 @@
     "validate": "bash scripts/validate-plugin.sh",
     "upgrade": "yarn upgrade --latest"
   },
-  "version": "2.3.2",
+  "version": "2.3.3",
   "packageManager": "yarn@1.22.22"
 }
