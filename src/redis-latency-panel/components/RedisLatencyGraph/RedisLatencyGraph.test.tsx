@@ -58,6 +58,7 @@ describe('RedisLatencyGraph', () => {
     const frame = props.data.series[0];
     expect([frame.fields[0].values.get(0), frame.fields[0].values.get(1)]).toEqual([1704067200000, 1704067260000]);
     expect([frame.fields[1].values.get(0), frame.fields[1].values.get(1)]).toEqual([12, 24]);
+    expect(frame.fields[1].name).toBe('get');
     expect(frame.fields[1].config).toMatchObject({ unit: 'µs', custom: { fillOpacity: 20 } });
     expect(props.data.timeRange.from.valueOf()).toBe(1704067200000);
     expect(props.data.timeRange.to.valueOf()).toBe(1704067260000);

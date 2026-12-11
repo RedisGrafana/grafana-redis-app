@@ -97,7 +97,7 @@ export class RedisLatencyGraph extends PureComponent<Props, State> {
             },
             {
               type: FieldType.number,
-              name: ' ',
+              name: command,
               values,
               config: {
                 unit: 'µs',
