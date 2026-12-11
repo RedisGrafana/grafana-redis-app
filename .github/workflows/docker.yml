@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
-          node-version: "20.x"
+          node-version: "24.x"
 
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
@@ -38,9 +38,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: ${{ runner.os }}-20.x-nodemodules-${{ hashFiles('**/yarn.lock') }}
+          key: ${{ runner.os }}-24.x-nodemodules-${{ hashFiles('**/yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-20.x-nodemodules-
+            ${{ runner.os }}-24.x-nodemodules-
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile --ignore-engines
@@ -82,8 +82,7 @@ jobs:
           args: buildAll
 
       - name: Sign plugin
-        # ponytail: sign-plugin 4.x needs Node >=24.5, move to Node 24 to drop the pin
-        run: npx --yes @grafana/sign-plugin@3
+        run: yarn sign
         env:
           GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
 
@@ -106,7 +105,7 @@ jobs:
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
-          node-version: "20.x"
+          node-version: "24.x"
 
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
@@ -126,9 +125,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: ${{ runner.os }}-20.x-nodemodules-${{ hashFiles('**/yarn.lock') }}
+          key: ${{ runner.os }}-24.x-nodemodules-${{ hashFiles('**/yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-20.x-nodemodules-
+            ${{ runner.os }}-24.x-nodemodules-
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
