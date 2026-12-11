@@ -10,8 +10,8 @@ A `GRAFANA_ACCESS_POLICY_TOKEN` GitHub secret must be configured for plugin sign
 
 1. Log in to [Grafana Cloud](https://grafana.com) and go to **My Account → Security → Access Policies**.
 2. Create an access policy with:
-   - **Realm:** your org (all stacks)
-   - **Scope:** `plugins:write`
+  - **Realm:** your org (all stacks)
+  - **Scope:** `plugins:write`
 3. Generate a token from the policy and save it.
 4. Add the token as a repository secret in **GitHub → Settings → Secrets and variables → Actions** with the name `GRAFANA_ACCESS_POLICY_TOKEN`.
 
@@ -25,7 +25,7 @@ Add a new section to `CHANGELOG.md` with the version number, date, and a summary
 
 ### 2. Bump the version
 
-Update the `version` field in both `package.json` and `src/plugin.json`.
+Update the `version` field in `package.json`. The build injects it into `src/plugin.json` (`%VERSION%`).
 
 ### 3. Create and push a tag
 
@@ -54,8 +54,9 @@ After the release workflow completes:
 1. Go to the [Grafana release](https://github.com/RedisGrafana/grafana-redis-app/releases) page and download the `.md5` file.
 2. Open it to get the MD5 checksum (e.g., `0b54c4d72066c75af4b4412e993c4845`).
 3. Go to the [Grafana plugin admin panel](https://grafana.com/orgs/redis/plugins) and submit a new version:
-   - **URL:** the GitHub release download link for the `.zip` file
-   - **Checksum:** the MD5 hash from the `.md5` file (hash only, not the filename)
+  - **URL:** the GitHub release download link for the `.zip` file
+  - **Checksum:** the MD5 hash from the `.md5` file (hash only, not the filename)
 4. The Grafana team will review the submission. You can track the status on the admin panel.
 
 > Only MD5 and SHA1 checksums are accepted. Do not use the SHA256 hash shown on the GitHub release page.
+

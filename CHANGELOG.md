@@ -1,5 +1,18 @@
 # Change Log
 
+## 2.3.3 (2026-12-11)
+
+### Bug Fixes
+
+- Restore Redis CLI panel command bar compatibility with Grafana 13 (#120)
+- Declare `grafanaDependency` in nested plugin.json files to satisfy `@grafana/plugin-validator`
+- Update vulnerable transitive dependencies reported by osv-scanner
+
+### Maintenance
+
+- Replace deprecated `TimeSeries` and `TooltipPlugin` with the native `timeseries` panel in the CPU and Latency graphs, with a legend on both (#124)
+- Pin `@grafana/sign-plugin` to v3 for Node 20 workflows
+
 ## 2.3.2 (2026-04-03)
 
 ### Bug Fixes
