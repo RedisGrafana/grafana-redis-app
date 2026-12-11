@@ -1,30 +1,12 @@
+import { PanelRenderer } from '@grafana/runtime';
 import { act, render, screen } from '@testing-library/react';
 import React, { createRef } from 'react';
-import { DataFrame, dateTime, dateTimeParse } from '@grafana/data';
+import { DataFrame, dateTime, dateTimeParse, LoadingState } from '@grafana/data';
 
-/**
- * Full TimeSeries mount pulls in Grafana chart internals; shallow Enzyme did not run the render prop.
- */
-jest.mock('@grafana/ui', () => {
-  const React = require('react');
-  const actual = jest.requireActual('@grafana/ui');
-  return {
-    ...actual,
-    TooltipDisplayMode: actual.TooltipDisplayMode ?? { Multi: 0 },
-    TimeSeries: function TimeSeries({
-      children,
-    }: {
-      children?: (config: unknown, alignedDataFrame: unknown) => React.ReactNode;
-    }) {
-      return (
-        <div data-testid="redis-cpu-timeseries">{typeof children === 'function' ? children({}, {}) : children}</div>
-      );
-    },
-    TooltipPlugin: function TooltipPlugin() {
-      return <div data-testid="tooltip-plugin" />;
-    },
-  };
-});
+jest.mock('@grafana/runtime', () => ({
+  ...jest.requireActual('@grafana/runtime'),
+  PanelRenderer: jest.fn(() => <div data-testid="native-timeseries" />),
+}));
 
 import { RedisCPUGraph } from './RedisCPUGraph';
 
@@ -32,6 +14,53 @@ import { RedisCPUGraph } from './RedisCPUGraph';
  * Table View
  */
 describe('RedisCPUGraph', () => {
+  it('passes generated samples and visualization settings to the native timeseries panel', () => {
+    const from = dateTime('2024-01-01T00:00:00Z');
+    const to = dateTime('2024-01-01T00:01:00Z');
+    const timeRange = { from, to, raw: { from, to } };
+    render(
+      <RedisCPUGraph
+        {...({} as any)}
+        width={640}
+        height={320}
+        timeZone="utc"
+        timeRange={timeRange}
+        options={{ hideZero: true } as any}
+        data={{ state: LoadingState.Loading, series: [], timeRange } as any}
+        seriesMap={
+          {
+            get: [
+              { time: from, value: 12 },
+              { time: to, value: 24 },
+            ],
+          } as any
+        }
+      />
+    );
+    const props = jest.mocked(PanelRenderer).mock.calls.slice(-1)[0][0];
+    expect(props).toMatchObject({
+      pluginId: 'timeseries',
+      title: '',
+      width: 640,
+      height: 320,
+      timeZone: 'utc',
+      options: {
+        legend: { displayMode: 'list', placement: 'bottom', calcs: [], showLegend: true },
+        tooltip: { mode: 'multi', sort: 'none' },
+      },
+      data: { state: LoadingState.Done },
+    });
+    const frame = props.data.series[0];
+    expect([frame.fields[0].values.get(0), frame.fields[0].values.get(1)]).toEqual([1704067200000, 1704067260000]);
+    expect([frame.fields[1].values.get(0), frame.fields[1].values.get(1)]).toEqual([12, 24]);
+    expect(frame.fields[1].config).toMatchObject({
+      unit: 'percent',
+      custom: { fillOpacity: 50, stacking: { mode: 'normal', group: 'stackA' } },
+    });
+    expect(props.data.timeRange.from.valueOf()).toBe(1704067200000);
+    expect(props.data.timeRange.to.valueOf()).toBe(1704067260000);
+  });
+
   /**
    * getGraphSeries
    */

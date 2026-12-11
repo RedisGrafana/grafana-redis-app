@@ -6,21 +6,14 @@ import {
   FieldColorModeId,
   FieldType,
   getDisplayProcessor,
-  GraphSeriesValue,
+  LoadingState,
   PanelProps,
   TimeRange,
   TimeZone,
   toDataFrame,
 } from '@grafana/data';
-import { config } from '@grafana/runtime';
-import {
-  colors,
-  GraphGradientMode,
-  LegendDisplayMode,
-  TimeSeries,
-  TooltipDisplayMode,
-  TooltipPlugin,
-} from '@grafana/ui';
+import { config, PanelRenderer } from '@grafana/runtime';
+import { colors } from '@grafana/ui';
 import { PanelOptions, SeriesMap, SeriesValue } from '../../types';
 
 /**
@@ -100,7 +93,7 @@ export class RedisLatencyGraph extends PureComponent<Props, State> {
             {
               type: FieldType.time,
               name: 'time',
-              values: times,
+              values: times.map((time) => time.valueOf()),
             },
             {
               type: FieldType.number,
@@ -113,7 +106,8 @@ export class RedisLatencyGraph extends PureComponent<Props, State> {
                   mode: FieldColorModeId.Fixed,
                 },
                 custom: {
-                  gradientMode: GraphGradientMode?.Hue,
+                  gradientMode: 'hue',
+                  showPoints: 'never',
                   fillOpacity: 20,
                 },
               },
@@ -128,14 +122,6 @@ export class RedisLatencyGraph extends PureComponent<Props, State> {
           ...field,
           display: getDisplayProcessor({ field, theme: config.theme2 }),
         }));
-
-        /**
-         * Push values
-         */
-        const data: GraphSeriesValue[][] = [];
-        for (let i = 0; i < times.length; i++) {
-          data.push([times[i].valueOf(), values[i]]);
-        }
 
         return acc.concat(seriesDataFrame);
       },
@@ -199,25 +185,23 @@ export class RedisLatencyGraph extends PureComponent<Props, State> {
      * Return Time Series
      */
     return (
-      <TimeSeries
-        frames={dataFrames}
+      <PanelRenderer
+        pluginId="timeseries"
+        title=""
+        data={{
+          ...this.props.data,
+          state: LoadingState.Done,
+          series: dataFrames,
+          timeRange,
+        }}
         width={width}
         height={height}
-        timeRange={timeRange}
-        legend={{ displayMode: LegendDisplayMode?.List, placement: 'bottom', calcs: [] }}
-        timeZone={this.props.timeZone}
-      >
-        {(config, alignedDataFrame) => {
-          return (
-            <TooltipPlugin
-              config={config}
-              data={alignedDataFrame}
-              mode={TooltipDisplayMode.Multi}
-              timeZone={this.props.timeZone}
-            />
-          );
+        options={{
+          legend: { displayMode: 'list', placement: 'bottom', calcs: [], showLegend: true },
+          tooltip: { mode: 'multi', sort: 'none' },
         }}
-      </TimeSeries>
+        timeZone={this.props.timeZone}
+      />
     );
   }
 }

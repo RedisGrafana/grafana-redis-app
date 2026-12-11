@@ -1,18 +1,13 @@
+import { PanelRenderer } from '@grafana/runtime';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { DataFrame, dateTime, dateTimeParse } from '@grafana/data';
+import { DataFrame, dateTime, dateTimeParse, LoadingState } from '@grafana/data';
 import { RedisLatencyGraph } from './RedisLatencyGraph';
 
-jest.mock('@grafana/ui', () => {
-  const React = require('react');
-  const actual = jest.requireActual('@grafana/ui');
-  return {
-    ...actual,
-    TimeSeries: function TimeSeries() {
-      return <div data-testid="mock-time-series" />;
-    },
-  };
-});
+jest.mock('@grafana/runtime', () => ({
+  ...jest.requireActual('@grafana/runtime'),
+  PanelRenderer: jest.fn(() => <div data-testid="native-timeseries" />),
+}));
 
 /**
  * Latency Graph
@@ -23,6 +18,50 @@ describe('RedisLatencyGraph', () => {
     height: 300,
     timeZone: 'browser' as const,
   };
+
+  it('passes generated samples and visualization settings to the native timeseries panel', () => {
+    const from = dateTime('2024-01-01T00:00:00Z');
+    const to = dateTime('2024-01-01T00:01:00Z');
+    const timeRange = { from, to, raw: { from, to } };
+    render(
+      <RedisLatencyGraph
+        {...({} as any)}
+        width={640}
+        height={320}
+        timeZone="utc"
+        timeRange={timeRange}
+        options={{ hideZero: true } as any}
+        data={{ state: LoadingState.Loading, series: [], timeRange } as any}
+        seriesMap={
+          {
+            get: [
+              { time: from, value: 12 },
+              { time: to, value: 24 },
+            ],
+          } as any
+        }
+      />
+    );
+    const props = jest.mocked(PanelRenderer).mock.calls.slice(-1)[0][0];
+    expect(props).toMatchObject({
+      pluginId: 'timeseries',
+      title: '',
+      width: 640,
+      height: 320,
+      timeZone: 'utc',
+      options: {
+        legend: { displayMode: 'list', placement: 'bottom', calcs: [], showLegend: true },
+        tooltip: { mode: 'multi', sort: 'none' },
+      },
+      data: { state: LoadingState.Done },
+    });
+    const frame = props.data.series[0];
+    expect([frame.fields[0].values.get(0), frame.fields[0].values.get(1)]).toEqual([1704067200000, 1704067260000]);
+    expect([frame.fields[1].values.get(0), frame.fields[1].values.get(1)]).toEqual([12, 24]);
+    expect(frame.fields[1].config).toMatchObject({ unit: 'µs', custom: { fillOpacity: 20 } });
+    expect(props.data.timeRange.from.valueOf()).toBe(1704067200000);
+    expect(props.data.timeRange.to.valueOf()).toBe(1704067260000);
+  });
 
   /**
    * getGraphSeries
@@ -157,7 +196,7 @@ describe('RedisLatencyGraph', () => {
         options: { hideZero: true },
       });
 
-      const mockTimeSeries = screen.getByTestId('mock-time-series');
+      const mockTimeSeries = screen.getByTestId('native-timeseries');
       expect(mockTimeSeries).toBeInTheDocument();
     });
   });

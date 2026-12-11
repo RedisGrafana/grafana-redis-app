@@ -3,27 +3,6 @@ import React, { createRef } from 'react';
 import { dateTime, FieldType, toDataFrame } from '@grafana/data';
 import { DefaultInterval, FieldName } from '../../constants';
 
-jest.mock('@grafana/ui', () => {
-  const React = require('react');
-  const actual = jest.requireActual('@grafana/ui');
-  return {
-    ...actual,
-    TooltipDisplayMode: actual.TooltipDisplayMode ?? { Multi: 0 },
-    TimeSeries: function TimeSeries({
-      children,
-    }: {
-      children?: (config: unknown, alignedDataFrame: unknown) => React.ReactNode;
-    }) {
-      return (
-        <div data-testid="redis-cpu-timeseries">{typeof children === 'function' ? children({}, {}) : children}</div>
-      );
-    },
-    TooltipPlugin: function TooltipPlugin() {
-      return <div data-testid="tooltip-plugin" />;
-    },
-  };
-});
-
 /**
  * Mock getDataSourceSrv function (fully inside factory so Jest hoisting always wires `get` to a real jest.fn).
  */
@@ -71,6 +50,7 @@ jest.mock('@grafana/runtime', () => {
 
   return {
     ...actual,
+    PanelRenderer: () => <div data-testid="redis-cpu-timeseries" />,
     getDataSourceSrv: () => ({
       get: dataSourceSrvGetMock,
     }),
